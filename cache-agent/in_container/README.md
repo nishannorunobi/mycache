@@ -1,6 +1,6 @@
-# in_container — the cache-agent's doors INSIDE the container (`sh /cache-agent/<door>.sh`)
+# in_container — the cache-agent's doors INSIDE the container (`sh /cache-agent/in_container/<door>.sh`)
 
-| door (cache-agent/) | here | what |
+| door (here) | its .py | what |
 |---|---|---|
 | `health.sh` | `health.py` | ok / down — does the agent answer :$PORT/health |
 | `start.sh` | `start.py` | the agent already runs (supervisor.py is the entry point): OK exit 0 · WARN exit 1 — the docker-manager-agent calls it |

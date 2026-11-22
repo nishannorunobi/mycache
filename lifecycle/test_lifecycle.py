@@ -98,18 +98,27 @@ def make_pod(ws, source):
     return dest
 
 
-def run(pod, door, args=(), env=None, stdin=None, cwd=None, session=False):
+def run(pod, door, args=(), env=None, stdin=None, cwd=None, session=False, side="new"):
     """bash <door> in the pod with the fake docker → (lines, exit code, docker calls)."""
     log, state = pod / "fake_docker.log", pod / "fake_state"
     log.write_text("")
     e = {**os.environ, "PATH": f"{BIN}:{os.environ['PATH']}", "FAKE_LOG": str(log), "FAKE_STATE": str(state),
          "SVC_RUN": "1", **(env or {})}
     e.pop("LOG_FILE", None)
-    r = subprocess.run(["bash", str(pod / f"{door}.sh"), *args], cwd=cwd or pod, env=e, input=stdin,
+    path = pod / f"{door}.sh" if side == "old" else pod / "lifecycle" / f"{door}.sh"   # M15.4: beside its .py
+    r = subprocess.run(["bash", str(path), *args], cwd=cwd or pod, env=e, input=stdin,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        stdin=None if stdin is not None else subprocess.DEVNULL, start_new_session=session)
     out = r.stdout.replace(str(pod), "<POD>")
     return out, r.returncode, log.read_text()
+
+
+def moved_to_old(text):
+    """new output → as the old (root-door) bash said it: lifecycle/<door> → <door>, the hints' old spelling."""
+    for new, old in (("<POD>/lifecycle/", "<POD>/"), ("projectspace/platform/mycache/lifecycle/", "projectspace/platform/mycache/"),
+                     ("\033[1mbash lifecycle/", "\033[1m./"), ("bash lifecycle/", "bash "), ("lifecycle/", "")):
+        text = text.replace(new, old)
+    return text
 
 
 def same(name, door, args=(), env=None, stdin=None, state=None, expect=None, session=False, prepare=None):
@@ -119,7 +128,9 @@ def same(name, door, args=(), env=None, stdin=None, state=None, expect=None, ses
         (pod / "fake_state").write_text("\n".join(state or []) + "\n")
         if prepare:
             prepare(pod)
-        results[side] = run(pod, door, args, env, stdin, session=session)
+        results[side] = run(pod, door, args, env, stdin, session=session, side=side)
+    if "old" in results:                                # the only change: the doors' paths in the hints
+        results["new"] = tuple(moved_to_old(x) if isinstance(x, str) else x for x in results["new"])
     new = results["new"]
     good = expect(*new) if expect else True
     detail = f"  new: rc={new[1]}\n{new[0]}{new[2]}"
@@ -134,9 +145,9 @@ def same(name, door, args=(), env=None, stdin=None, state=None, expect=None, ses
 # ── L0 the real doors ──────────────────────────────────────────────────────────────────────────────────────────
 bad = []
 for d in DOORS:
-    if starter and starter.complex_logic(POD / f"{d}.sh"):
-        bad.append(f"{d}.sh: {starter.complex_logic(POD / f'{d}.sh')}")
-    h = subprocess.run(["bash", str(POD / f"{d}.sh"), "--help"], stdout=subprocess.PIPE, text=True,
+    if starter and starter.complex_logic(HERE / f"{d}.sh"):
+        bad.append(f"{d}.sh: {starter.complex_logic(HERE / f'{d}.sh')}")
+    h = subprocess.run(["bash", str(HERE / f"{d}.sh"), "--help"], stdout=subprocess.PIPE, text=True,
                        stderr=subprocess.STDOUT).stdout
     if f"{d}.sh" not in h.splitlines()[0] if h else True:
         bad.append(f"{d}.sh --help: {h[:80]!r}")
@@ -245,7 +256,7 @@ try:
     for side, pod in PODS.items():
         high = pod.parents[2] / "projectspace/mycache"
         shutil.copytree(pod, high)
-        out, rc, d = run(high, "start")
+        out, rc, d = run(high, "start", side=side)
         good = good and rc == 1 and "this pod is not at its folder" in out and "compose" not in d
         detail += f"  {side}: rc={rc}\n{out}"
     check("L13 start's pod guard: one level too high → refuses, nothing started (old and new)", good, detail)

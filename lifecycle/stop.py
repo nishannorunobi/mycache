@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stop.py — stop mycache (Redis + the web UI), the data is kept. The door: ../stop.sh (its --help)."""
+"""stop.py — stop mycache (Redis + the web UI), the data is kept. The door: stop.sh beside it (its --help)."""
 import os
 import sys
 
@@ -19,4 +19,4 @@ rc = pod.docker("compose", "down")
 if rc:
     sys.exit(rc)
 print(f"{GREEN}    Redis stopped. Data is preserved in Docker volumes.{OFF}")
-print(f"    Run {BOLD}./start.sh{OFF} to bring it back up.")
+print(f"    Run {BOLD}bash lifecycle/start.sh{OFF} to bring it back up.")

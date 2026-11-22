@@ -7,7 +7,7 @@
 #
 # Who         You, or the workspace shutdown (svcmgt) — it is a no-op there.
 #
-# How         bash cache-agent/host_stop.sh        → a note, exit 0
-#             bash stop.sh                         → stops Redis AND the agent
+# How         bash cache-agent/host_lifecycle/host_stop.sh        → a note, exit 0
+#             bash projectspace/platform/mycache/lifecycle/stop.sh                         → stops Redis AND the agent
 # ─────────────────────────────────────────────────────────────────────────────
-STARTER="$0" exec python3 -u "$(dirname "$0")/host_lifecycle/host_stop.py" "$@"
+STARTER="$0" exec python3 -u "$(dirname "$0")/host_stop.py" "$@"

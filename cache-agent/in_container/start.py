@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """start.py — (inside the container) the cache-agent is already running: supervisor.py starts it with the container.
 
-The door: ../start.sh (its --help) — older callers (the Docker dashboard) still run it; this only reports:
+The door: start.sh beside it (its --help) — older callers (the Docker dashboard) still run it; this only reports:
 answers on PORT (agent.conf, default 8892) → OK exit 0 · else WARN exit 1 (the supervisor restarts it by itself).
 """
 import os

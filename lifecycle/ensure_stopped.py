@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ensure_stopped.py — stop mycache only if it runs; safe any number of times. The door: ../ensure_stopped.sh."""
+"""ensure_stopped.py — stop mycache only if it runs; safe any number of times. The door: ensure_stopped.sh beside it."""
 import os
 import sys
 
@@ -13,4 +13,4 @@ if pod.starter:
 if not {"mycache-redis", "mycache-redis-ui"} & set(pod.names()):
     print(f"{GREEN}[  OK  ]{OFF} Redis (mycache) already stopped", flush=True)
     sys.exit(0)
-sys.exit(pod.door("stop.sh", *sys.argv[1:]))
+sys.exit(pod.door("lifecycle/stop.sh", *sys.argv[1:]))

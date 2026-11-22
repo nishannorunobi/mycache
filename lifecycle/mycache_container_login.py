@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mycache_container_login.py — a shell INSIDE a running mycache container. The door: ../mycache_container_login.sh.
+"""mycache_container_login.py — a shell INSIDE a running mycache container. The door: mycache_container_login.sh beside it.
 
 The session itself is NOT mirror-logged: the log pipe is no terminal (no prompt, no keys) and would record
 everything typed — the shell gets the real terminal back.
@@ -21,7 +21,7 @@ if c not in CONTAINERS:
 if pod.docker("info", quiet=True):
     pod.die("Docker is not running (or this login is not in the docker group yet)")
 if not subprocess.run(["docker", "ps", "-q", "-f", f"name=^{c}$"], stdout=subprocess.PIPE, text=True).stdout.strip():
-    pod.die(f"{c} is not running — start it: bash {pod.POD}/ensure_running.sh")
+    pod.die(f"{c} is not running — start it: bash {pod.POD}/lifecycle/ensure_running.sh")
 try:
     tty = os.open("/dev/tty", os.O_RDWR)
 except OSError:

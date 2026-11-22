@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """health.py — (inside the container) print ok / down: does the agent answer /health on :$PORT (default 8892)?
 
-The door: ../health.sh (its --help). Always exit 0 — the word is the answer.
+The door: health.sh beside it (its --help). Always exit 0 — the word is the answer.
 """
 import os
 import sys

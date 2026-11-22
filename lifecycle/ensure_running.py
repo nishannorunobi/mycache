@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ensure_running.py — start mycache only if it is not running; safe any number of times. The door: ../ensure_running.sh."""
+"""ensure_running.py — start mycache only if it is not running; safe any number of times. The door: ensure_running.sh beside it."""
 import os
 import sys
 
@@ -21,7 +21,7 @@ if pod.docker("network", "inspect", "my_docker_network", quiet=True):
     subprocess.run(["docker", "network", "create", "--subnet=172.28.0.0/16", "my_docker_network"],
                    stdout=subprocess.DEVNULL)
 
-if pod.door("start.sh", *sys.argv[1:]):
+if pod.door("lifecycle/start.sh", *sys.argv[1:]):
     pod.die("start.sh failed")
 if pod.running("mycache-redis"):
     pod.ok("Redis running")

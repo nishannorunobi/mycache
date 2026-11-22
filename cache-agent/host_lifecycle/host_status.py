@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """host_status.py — does the cache-agent answer on :8892? human line · --state: one word running / stopped.
 
-The door: ../host_status.sh (its --help). No mirror log (scripts read the one word).
+The door: host_status.sh beside it (its --help). No mirror log (scripts read the one word).
 """
 import os
 import sys

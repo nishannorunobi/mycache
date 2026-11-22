@@ -1,9 +1,9 @@
 # lifecycle — what mycache's own doors do (start · stop · status · state · ensure_* · destroy · logs · login)
 
-The doors stay at the pod's root — svcmgt (`svc_policy.conf`), Ansible, the workspace tests and you call them there.
-Each door = its guide (`--help`) + one invoking line; the work is the `.py` of the same name here (rule CLAUDEWORK-332).
+Each door sits HERE beside its `.py` (owner rule CLAUDEWORK-580: sh + py of one purpose in one folder) — svcmgt
+(`svc_policy.conf`), Ansible, the workspace tests and you call `lifecycle/<door>.sh`; the work is the `.py` of the same name.
 
-| door (pod root) | here | what |
+| door | its .py | what |
 |---|---|---|
 | `start.sh [--no-ui]` | `start.py` | reminder · kms sign-up check · `docker compose up -d` · the summary. The pod guard stays IN the door (test_move_repos M6 runs it) |
 | `stop.sh` | `stop.py` | reminder · `docker compose down` (data kept) |

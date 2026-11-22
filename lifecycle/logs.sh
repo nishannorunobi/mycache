@@ -1,14 +1,11 @@
 #!/bin/bash
 # ─────────────────────────────────────────────────────────────────────────────
-# ensure_stopped.sh — stop mycache only if it runs
+# logs.sh — follow mycache's container logs
 #
-# What for    Safe to run any number of times.
+# Who         You.
 #
-# Who         The workspace shutdown (svcmgt).
+# How         bash projectspace/platform/mycache/lifecycle/logs.sh
 #
-# How         bash ensure_stopped.sh
-#
-# Steps       1. running → stop.sh
-#             2. otherwise → "already stopped"
+# Output      the last 100 lines, then live — Ctrl+C to stop
 # ─────────────────────────────────────────────────────────────────────────────
-STARTER="$0" exec python3 -u "$(dirname "$0")/lifecycle/ensure_stopped.py" "$@"
+STARTER="$0" exec python3 -u "$(dirname "$0")/logs.py" "$@"

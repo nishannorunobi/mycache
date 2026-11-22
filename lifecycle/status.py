@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""status.py — mycache's containers, the human view (docker compose ps). The door: ../status.sh (its --help)."""
+"""status.py — mycache's containers, the human view (docker compose ps). The door: status.sh beside it (its --help)."""
 import os
 import sys
 

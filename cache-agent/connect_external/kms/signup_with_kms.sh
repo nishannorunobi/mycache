@@ -16,7 +16,7 @@
 #
 # Output      [  OK  ] cache-agent registered with kms
 #
-# Next        bash cache-agent/host_start.sh
+# Next        bash cache-agent/host_lifecycle/host_start.sh
 # ─────────────────────────────────────────────────────────────────────────────
 case "${1:-}" in -h|--help) awk 'NR==1{next} /^# ─/{n++; if(n==2) exit; next} n==1{ sub(/^# ?/,""); if(!t){printf "\033[1m%s\033[0m\n",$0; t=1; next} l=substr($0,1,12); if(l ~ /^[A-Z][A-Za-z ]+$/){c=(l ~ /^Errors/)?"\033[33m":"\033[36m"; printf "%s%s\033[0m%s\n",c,l,substr($0,13)} else print }' "$0"; exit 0 ;; esac
 
@@ -132,4 +132,4 @@ cur=json.loads(sys.stdin.readline()); cur[sys.argv[1]]=sys.stdin.read(); print(j
         || { unset val; bad "could not store $key"; exit 1; }
     unset val
 done
-ok "cache-agent registered with kms — start it: bash cache-agent/host_start.sh"
+ok "cache-agent registered with kms — start it: bash cache-agent/host_lifecycle/host_start.sh"

@@ -207,7 +207,7 @@ def ensure_login(env):
         return
     owner = os.environ.get("KMS_OWNER", "nishan")
     say(f"no kms login yet — signing up with kms as {owner}, password from kms's master_password")
-    base, token, _ = owner_login(env, "bash start.sh (asks your kms password)")
+    base, token, _ = owner_login(env, "bash lifecycle/start.sh (asks your kms password)")
     rc = run_kms_script("signup_with_kms.sh", base, token)
     revoke(base, token)
     del token

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""destroy.py — ⚠ stop mycache AND delete all its data, after you type yes. The door: ../destroy.sh (its --help)."""
+"""destroy.py — ⚠ stop mycache AND delete all its data, after you type yes. The door: destroy.sh beside it (its --help)."""
 import os
 import sys
 
@@ -35,4 +35,4 @@ rc = pod.docker("compose", "down", "-v", "--remove-orphans")
 if rc:
     sys.exit(rc)
 print(f"{RED}    All Redis data deleted.{OFF}")
-print(f"    Run {BOLD}./start.sh{OFF} to start fresh.")
+print(f"    Run {BOLD}bash lifecycle/start.sh{OFF} to start fresh.")

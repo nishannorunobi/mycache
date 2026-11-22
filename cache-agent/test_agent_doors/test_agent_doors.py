@@ -9,7 +9,7 @@ doors (health · start) against a FAKE agent and a FAKE docker. The door: test_a
     H3  host_start: answers → "already running", nothing started
     H4  host_start: container down → ../../start.sh --no-ui → answers → OK
     H5  host_start: never answers → ERROR + only the container's [agent] lines, exit 1
-    H6  host_start's log: its folder not writable (the container's, root) → …/mycache/cache-agent_host_start_sh.log
+    H6  host_start's log: its folder not writable (the container's, root) → …/mycache/cache-agent/host_lifecycle_host_start_sh.log
     H7  in-container health: ok / down · start: OK exit 0 / WARN exit 1 · LOG_MIRROR_ROOT → the same log file as before
 Nothing real is changed: a throwaway workspace, a fake agent on a free port, a fake docker first on PATH.
 """
@@ -38,6 +38,7 @@ POD = AGENT.parent
 WS = next(str(p) for p in POD.parents if (p / "mountspace").is_dir())
 OLD_REF = os.environ.get("OLD_REF", "709477f")
 DOORS = ["host_start", "host_status", "host_stop", "health", "start"]
+SUB = {'host_start': 'host_lifecycle', 'host_status': 'host_lifecycle', 'host_stop': 'host_lifecycle', 'health': 'in_container', 'start': 'in_container'}   # M15.4: each door beside its .py
 FAILED = []
 STAMP = re.compile(r"^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\] ", re.M)
 
@@ -74,7 +75,7 @@ def run(door, *args, env=None, split=False):
 # ── H0 the real doors ──────────────────────────────────────────────────────────────────────────────────────────
 bad = []
 for d in DOORS:
-    door = AGENT / f"{d}.sh"
+    door = AGENT / SUB[d] / f"{d}.sh"
     if starter and starter.complex_logic(door):
         bad.append(f"{d}.sh: {starter.complex_logic(door)}")
     first = (clean(run(door, "--help")[0]).splitlines() or [""])[0]
@@ -93,15 +94,15 @@ try:
     old = TMP / "old"
     old.mkdir()
     arch = subprocess.run(["git", "-C", str(POD), "archive", OLD_REF, "cache-agent"], stdout=subprocess.PIPE)
-    if arch.returncode == 0 and subprocess.run(["bash", str(AGENT / "host_status.sh"), "--state"], text=True,
+    if arch.returncode == 0 and subprocess.run(["bash", str(AGENT / "host_lifecycle/host_status.sh"), "--state"], text=True,
                                                stdout=subprocess.PIPE).stdout.strip() == "running":
         subprocess.run(["tar", "-x", "-C", str(old)], input=arch.stdout, check=True)
         oa, diffs = old / "cache-agent", []
         cases = [("host_status.sh",), ("host_status.sh", "--state"), ("host_start.sh",), ("host_stop.sh",),
                  ("health.sh",), ("start.sh",)]
         for case in cases:
-            o, n = run(oa / case[0], *case[1:]), run(AGENT / case[0], *case[1:])
-            o_txt, n_txt = clean(o[0]).replace(str(old), str(POD)), clean(n[0])
+            o, n = run(oa / case[0], *case[1:]), run(AGENT / SUB[case[0][:-3]] / case[0], *case[1:])
+            o_txt, n_txt = clean(o[0]).replace(str(old), str(POD)), clean(n[0]).replace(f"{POD}/lifecycle/", f"{POD}/")
             if (o_txt, o[1]) != (n_txt, n[1]):
                 diffs.append(f"{' '.join(case)}\n  old rc={o[1]}: {o_txt!r}\n  new rc={n[1]}: {n_txt!r}")
         check("H1 old = new on this PC (read-only): host_status · --state · host_start · host_stop · health · start",
@@ -135,7 +136,8 @@ try:
     pod = TW / "projectspace/platform/mycache"
     shutil.copytree(AGENT, pod / "cache-agent",
                     ignore=shutil.ignore_patterns("credentials", "__pycache__", "memory", "fluent-bit"))
-    (pod / "start.sh").write_text(STUB_START)
+    (pod / "lifecycle").mkdir(parents=True)
+    (pod / "lifecycle/start.sh").write_text(STUB_START)
     (TW / "mountspace").mkdir()
     (TW / "ccc/scripts/lib").mkdir(parents=True)
     os.symlink(f"{WS}/ccc/scripts/lib/python_starter", TW / "ccc/scripts/lib/python_starter")
@@ -145,40 +147,40 @@ try:
     ta = pod / "cache-agent"
 
     UP.touch()
-    a, b = run(ta / "host_status.sh", env=ENV)[0], run(ta / "host_status.sh", "--state", env=ENV)[0]
+    a, b = run(ta / SUB["host_status"] / "host_status.sh", env=ENV)[0], run(ta / SUB["host_status"] / "host_status.sh", "--state", env=ENV)[0]
     UP.unlink()
-    c, d = run(ta / "host_status.sh", env=ENV)[0], run(ta / "host_status.sh", "--state", env=ENV)[0]
+    c, d = run(ta / SUB["host_status"] / "host_status.sh", env=ENV)[0], run(ta / SUB["host_status"] / "host_status.sh", "--state", env=ENV)[0]
     check("H2 host_status: up → running · down → stopped (human + --state)",
           a.strip() == "Cache agent (:8892) inside mycache-redis: running" and b == "running\n"
           and c.strip().endswith(": stopped") and d == "stopped\n", f"{a}{b}{c}{d}")
 
     UP.touch()
     DLOG.write_text("")
-    o, rc, _ = run(ta / "host_start.sh", env=ENV)
+    o, rc, _ = run(ta / SUB["host_start"] / "host_start.sh", env=ENV)
     check("H3 host_start: answers → already running, nothing started",
           rc == 0 and "[OK] Cache agent already running on :8892" in o and "STUB" not in o and DLOG.read_text() == "",
           o)
     UP.unlink()
 
-    o, rc, _ = run(ta / "host_start.sh", env=ENV)
+    o, rc, _ = run(ta / SUB["host_start"] / "host_start.sh", env=ENV)
     check("H4 host_start: container down → start.sh --no-ui → answers → OK",
           rc == 0 and "[INFO] mycache-redis is not running" in o and "STUB start.sh --no-ui" in o
           and "[OK] Cache agent running on :8892" in o, o)
     UP.unlink()
 
-    o, rc, _ = run(ta / "host_start.sh", env={**ENV, "FAKE_RUNNING": "1"})   # stderr: in the mirror log, as the bash
+    o, rc, _ = run(ta / SUB["host_start"] / "host_start.sh", env={**ENV, "FAKE_RUNNING": "1"})   # stderr: in the mirror log, as the bash
     check("H5 host_start: never answers → ERROR + only the container's [agent] lines, exit 1",
           rc == 1 and "the cache-agent does not answer" in o and "[agent] kms is SEALED" in o
           and "redis ready" not in o and "STUB" not in o, f"rc={rc}\n{o}")
 
     logs = TW / "mountspace/logs/ws/projectspace/platform/mycache"
-    (logs / "cache-agent").mkdir(parents=True, exist_ok=True)
-    (logs / "cache-agent").chmod(0o555)
+    (logs / "cache-agent/host_lifecycle").mkdir(parents=True, exist_ok=True)
+    (logs / "cache-agent/host_lifecycle").chmod(0o555)
     UP.touch()
-    o, rc, _ = run(ta / "host_start.sh", env=ENV)
-    (logs / "cache-agent").chmod(0o755)
-    side = logs / "cache-agent_host_start_sh.log"
-    check("H6 host_start's log: its folder not writable → cache-agent_host_start_sh.log next to it",
+    o, rc, _ = run(ta / SUB["host_start"] / "host_start.sh", env=ENV)
+    (logs / "cache-agent/host_lifecycle").chmod(0o755)
+    side = logs / "cache-agent/host_lifecycle_host_start_sh.log"
+    check("H6 host_start's log: its folder not writable → cache-agent/host_lifecycle_host_start_sh.log next to it",
           rc == 0 and side.is_file() and "already running" in side.read_text(), o)
 
     # ── H7 in-container doors, run here with the fake agent ───────────────────────────────────────────────────
@@ -186,13 +188,13 @@ try:
     conf = ta / "agent.conf"
     conf.write_text(re.sub(r"^PORT=.*$", f"PORT={PORT}", conf.read_text(), flags=re.M))
     e = {"PORT": str(PORT), "LOG_MIRROR_ROOT": str(lr), "CONTAINER_WORKDIR": str(TW / "projectspace/platform/mycache")}
-    h_up, s_up = run(ta / "health.sh", env=e), run(ta / "start.sh", env=e)
+    h_up, s_up = run(ta / SUB["health"] / "health.sh", env=e), run(ta / SUB["start"] / "start.sh", env=e)
     UP.unlink()
-    h_dn, s_dn = run(ta / "health.sh", env=e), run(ta / "start.sh", env=e)
-    plain = run(ta / "health.sh", env={"PORT": str(PORT)})[0]
-    log = lr / "cache-agent/health_sh.log"
+    h_dn, s_dn = run(ta / SUB["health"] / "health.sh", env=e), run(ta / SUB["start"] / "start.sh", env=e)
+    plain = run(ta / SUB["health"] / "health.sh", env={"PORT": str(PORT)})[0]
+    log = lr / "cache-agent/in_container/health_sh.log"
     check("H7 in-container: health ok/down (exit 0) · start OK exit 0 / WARN exit 1 · LOG_MIRROR_ROOT → "
-          "cache-agent/health_sh.log stamped · not set → just the word",
+          "cache-agent/in_container/health_sh.log stamped · not set → just the word",
           clean(h_up[0]) == "ok" and h_up[1] == 0 and clean(h_dn[0]) == "down" and h_dn[1] == 0
           and f"running on :{PORT}" in s_up[0] and s_up[1] == 0 and "not answering" in s_dn[0] and s_dn[1] == 1
           and log.is_file() and STAMP.search(log.read_text()) and plain == "down\n",

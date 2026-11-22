@@ -1,16 +1,14 @@
 #!/bin/bash
 # ─────────────────────────────────────────────────────────────────────────────
-# status.sh — show mycache's containers (human view)
+# ensure_stopped.sh — stop mycache only if it runs
 #
-# What for    See whether Redis and its web UI run, and their ports.
+# What for    Safe to run any number of times.
 #
-# Who         You.
+# Who         The workspace shutdown (svcmgt).
 #
-# How         bash status.sh
+# How         bash projectspace/platform/mycache/lifecycle/ensure_stopped.sh
 #
-# Output      NAME            STATUS                 PORTS
-#             mycache-redis   Up 2 hours (healthy)   0.0.0.0:6379->6379/tcp
-#
-# Next        For scripts: bash state.sh (one word)
+# Steps       1. running → stop.sh
+#             2. otherwise → "already stopped"
 # ─────────────────────────────────────────────────────────────────────────────
-STARTER="$0" exec python3 -u "$(dirname "$0")/lifecycle/status.py" "$@"
+STARTER="$0" exec python3 -u "$(dirname "$0")/ensure_stopped.py" "$@"

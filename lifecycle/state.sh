@@ -6,8 +6,8 @@
 #
 # Who         Scripts.
 #
-# How         bash state.sh
+# How         bash projectspace/platform/mycache/lifecycle/state.sh
 #
 # Output      running
 # ─────────────────────────────────────────────────────────────────────────────
-STARTER="$0" exec python3 -u "$(dirname "$0")/lifecycle/state.py" "$@"
+STARTER="$0" exec python3 -u "$(dirname "$0")/state.py" "$@"

@@ -12,7 +12,7 @@
 #             A3 the new login reads its own kms entry (AppRole login works)
 #             A4 a second start → already signed up → nothing done
 #             A5 no login + master_password empty → exit 1 with one clear line naming the file
-#             A6 host start.sh: no login + master_password filled → the container start follows (stubbed) · empty,
+#             A6 host lifecycle/start.sh: no login + master_password filled → the container start follows (stubbed) · empty,
 #                inside startup → one clear line, no start (no restart loop)
 #             A7 no token or password value in any output
 # How         bash cache-agent/connect_external/kms/test_agent_signup.sh      (Docker + the kms image; builds a
@@ -70,7 +70,7 @@ printf '%s' "rpw-$(head -c 9 /dev/urandom | od -An -tx1 | tr -d ' \n')" | python
     | curl -s -o /dev/null -X POST -H @<(printf 'X-Vault-Token: %s\n' "$TOK") --data @- "$U/v1/kv/data/mycache/redis"   # mycache's own entry (owner seeds it)
 
 # ── a temp copy of the project: cache-agent with NO login, agent.conf pointing at the throwaway kms ──────────
-C="$TMP/proj"; mkdir -p "$C/cache-agent/connect_external/kms"; cp -a "$PROJ/start.sh" "$PROJ/lifecycle" "$C/"
+C="$TMP/proj"; mkdir -p "$C/cache-agent/connect_external/kms"; cp -a "$PROJ/lifecycle" "$C/"
 cp -a "$AGENT/supervisor.py" "$C/cache-agent/"; cp -a "$HERE/kms.py" "$HERE/kms_conf.sh" "$HERE/signup_with_kms.sh" "$C/cache-agent/connect_external/kms/"
 sed "s#http://kms-openbao:8200#$U#g" "$AGENT/agent.conf" > "$C/cache-agent/agent.conf"
 CRED="$C/cache-agent/connect_external/kms/credentials"
@@ -106,16 +106,16 @@ rm -rf "$CRED"; : > "$MPW/master_password"; o="$(ensure)"
 ! grep -q ENSURE_DONE <<< "$o" && grep -q "kms's master_password is empty — put your kms password into" <<< "$o" && [ ! -d "$CRED" -o -z "$(ls -A "$CRED" 2>/dev/null)" ] \
     && ok "A5 no login + master_password empty → stops with one clear line naming the file, nothing signed up" || fail "A5 [$o]"
 
-# A6 host start.sh: the hand-over (docker is stubbed on PATH: prints STUB_CONTAINER_START and stops there)
+# A6 host lifecycle/start.sh: the hand-over (docker is stubbed on PATH: prints STUB_CONTAINER_START and stops there)
 mkdir -p "$TMP/bin"; printf '#!/bin/bash\necho STUB_CONTAINER_START\nexit 1\n' > "$TMP/bin/docker"; chmod +x "$TMP/bin/docker"
 printf 'REDIS_VERSION=%s\nKMS_MASTER_PASSWORD_DIR=%s\n' "$REDIS_VERSION" "$MPW" > "$C/.env"
 printf '%s\n' "$PW" > "$MPW/master_password"
-o="$(cd "$C" && PATH="$TMP/bin:$PATH" SVC_RUN=1 bash start.sh </dev/null 2>&1)"
+o="$(cd "$C" && PATH="$TMP/bin:$PATH" SVC_RUN=1 bash lifecycle/start.sh </dev/null 2>&1)"
 : > "$MPW/master_password"
-o2="$(cd "$C" && PATH="$TMP/bin:$PATH" SVC_RUN=1 bash start.sh </dev/null 2>&1)"; rc2=$?
+o2="$(cd "$C" && PATH="$TMP/bin:$PATH" SVC_RUN=1 bash lifecycle/start.sh </dev/null 2>&1)"; rc2=$?
 grep -q STUB_CONTAINER_START <<< "$o" && grep -q 'signs itself up as it starts' <<< "$o" \
   && [ $rc2 = 1 ] && grep -q "put your kms password into $MPW/master_password" <<< "$o2" && ! grep -q STUB_CONTAINER_START <<< "$o2" \
-    && ok "A6 host start.sh: no login + master_password filled → the container starts (the agent signs up) · empty, inside startup → one clear line, no start" \
+    && ok "A6 host lifecycle/start.sh: no login + master_password filled → the container starts (the agent signs up) · empty, inside startup → one clear line, no start" \
     || fail "A6 [$(tail -2 <<< "$o")] [$(tail -1 <<< "$o2")]"
 
 # A7 no secrets in the output

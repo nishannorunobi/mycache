@@ -6,13 +6,13 @@
 #
 # Who         You only, on purpose.
 #
-# How         bash destroy.sh
+# How         bash projectspace/platform/mycache/lifecycle/destroy.sh
 #
 # Steps       1. asks you to confirm
 #             2. docker compose down -v — containers + data volume removed
 #
 # Note        Plane loses its cache (it rebuilds it). Secrets in kms are not touched.
 #
-# Next        bash start.sh
+# Next        bash projectspace/platform/mycache/lifecycle/start.sh
 # ─────────────────────────────────────────────────────────────────────────────
-STARTER="$0" exec python3 -u "$(dirname "$0")/lifecycle/destroy.py" "$@"
+STARTER="$0" exec python3 -u "$(dirname "$0")/destroy.py" "$@"

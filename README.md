@@ -5,9 +5,9 @@ Redis cache for the workspace (Plane uses it) + **redis-commander** (web UI, :80
 password from kms, runs Redis as its child, keeps a rotated password live, and answers on :8892.
 
 ```
-bash start.sh [--no-ui]   # start Redis + its agent (+ UI)     bash stop.sh    # stop all (data kept)
-bash status.sh            # containers                         bash logs.sh    # tail logs
-bash cache-agent/host_status.sh                                 # the agent (it runs with Redis)
+bash lifecycle/start.sh [--no-ui]   # start Redis + its agent (+ UI)     bash lifecycle/stop.sh    # stop all (data kept)
+bash lifecycle/status.sh            # containers                         bash lifecycle/logs.sh    # tail logs
+bash cache-agent/host_lifecycle/host_status.sh                                 # the agent (it runs with Redis)
 ```
 
 ## 🔑 Where are the secrets?
@@ -40,16 +40,16 @@ docker compose up → mycache-redis container
 - **New secret?** `bash cache-agent/connect_external/kms/add_new_secret_to_kms.sh` — it asks the
   name and the value, stores the value in kms and writes the `agent.conf` line for you. Then restart.
 - **See / change a secret:** kms UI http://127.0.0.1:8110/ui → Method *Username* (owner
-  login) → *Secrets engines* → `kv` → `mycache` → `redis`. After a change: `bash stop.sh && bash start.sh`.
+  login) → *Secrets engines* → `kv` → `mycache` → `redis`. After a change: `bash lifecycle/stop.sh && bash lifecycle/start.sh`.
 - **Connecting by hand** (redis-cli): `REDISCLI_AUTH=<password> redis-cli -h 127.0.0.1 ping` —
   never `-a <password>` (it shows in the process list).
 - **kms sealed** → the container stops with *"kms is SEALED"* (`docker logs mycache-redis`, the
   `[agent]` lines): unseal it (startup prompt or the kms UI) — it retries by itself. A running Redis keeps working.
 - **First time:** the agent signs itself up with kms (once, asks the kms owner's password):
-  `bash start.sh` by hand does it (or `bash cache-agent/connect_external/kms/signup_with_kms.sh`).
+  `bash lifecycle/start.sh` by hand does it (or `bash cache-agent/connect_external/kms/signup_with_kms.sh`).
 - **Every script explains itself:** `bash <script> --help` (or read its header).
 - How mycache talks to kms: [`cache-agent/connect_external/kms/`](cache-agent/connect_external/kms/) —
   the only kms folder; network calls only, no kms file is used, so mycache and kms can run on
   **different machines**: put that kms's address in the `agent.conf` lines (`https://<kms-host>:<port>/v1/kv/data/…`).
 - **Image:** mycache runs its own image `mycache-redis` (Redis + Python, `dockerspace/Dockerfile`) —
-  built once by `start.sh` (needs the internet once), then offline.
+  built once by `lifecycle/start.sh` (needs the internet once), then offline.

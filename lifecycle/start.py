@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""start.py — start mycache (Redis + the web UI): what start.sh did, step by step. The door: ../start.sh (its --help).
+"""start.py — start mycache (Redis + the web UI): what start.sh did, step by step. The door: start.sh beside it (its --help).
 
 The pod guard (am I at my folder?) runs in the door before this — test_move_repos M6 reads it there.
 """
@@ -58,7 +58,7 @@ def signed_up_or_can():
     if not os.environ.get("SVC_RUN") and sys.stdin.isatty():
         return pod.door("cache-agent/connect_external/kms/signup_with_kms.sh") == 0
     print(f"{RED}[ERROR]{OFF} the cache-agent is not signed up with kms yet — put your kms password into {master_pw} "
-          f"(kms's master_password), then start again — or once by hand: bash {POD}/start.sh", flush=True)
+          f"(kms's master_password), then start again — or once by hand: bash {POD}/lifecycle/start.sh", flush=True)
     return False
 
 
@@ -93,7 +93,7 @@ print(f"    Password  : {BOLD}in kms{OFF} (kv/data/{entry.group(1)} — fetched 
 print(f"    Agent     : {BOLD}http://localhost:8892{OFF} (Redis's assistant — always on)")
 print(f"    URL       : {BOLD}redis://:<password>@localhost:{env.get('REDIS_PORT', '')}/0{OFF}")
 print("")
-print(f"    {BOLD}./logs.sh{OFF}    — tail logs")
-print(f"    {BOLD}./status.sh{OFF}  — container status")
-print(f"    {BOLD}./stop.sh{OFF}    — stop (data preserved)")
-print(f"    {BOLD}./destroy.sh{OFF} — stop + wipe all data")
+print(f"    {BOLD}bash lifecycle/logs.sh{OFF}    — tail logs")
+print(f"    {BOLD}bash lifecycle/status.sh{OFF}  — container status")
+print(f"    {BOLD}bash lifecycle/stop.sh{OFF}    — stop (data preserved)")
+print(f"    {BOLD}bash lifecycle/destroy.sh{OFF} — stop + wipe all data")

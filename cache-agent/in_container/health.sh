@@ -1,10 +1,11 @@
-#!/bin/bash
+#!/bin/sh
 # ─────────────────────────────────────────────────────────────────────────────
-# host_status.sh — is the cache-agent answering on :8892?
+# health.sh — print ok / down: is the agent answering? (inside the container)
 #
-# Who         You, or scripts with --state.
+# Who         Scripts.
 #
-# How         bash cache-agent/host_status.sh            human
-#             bash cache-agent/host_status.sh --state    one word: running / stopped
+# How         (inside the container)  sh /cache-agent/in_container/health.sh
+#
+# Output      ok
 # ─────────────────────────────────────────────────────────────────────────────
-STARTER="$0" exec python3 -u "$(dirname "$0")/host_lifecycle/host_status.py" "$@"
+STARTER="$0" exec python3 -u "$(dirname "$0")/health.py" "$@"

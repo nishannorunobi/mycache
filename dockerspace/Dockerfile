@@ -5,10 +5,10 @@
 # What for    redis:7-alpine has no Python — the cache-agent (the container's entry point,
 #             Redis's assistant) needs it. Before, it was downloaded at run time and lost.
 #
-# Who         docker compose (start.sh) — built ONCE (needs the internet once), then the
+# Who         docker compose (lifecycle/start.sh) — built ONCE (needs the internet once), then the
 #             image is kept and every later start is offline.
 #
-# How         bash start.sh                          (builds it when missing)
+# How         bash lifecycle/start.sh                          (builds it when missing)
 #             docker compose build redis             (rebuild after a requirements change)
 #
 # Steps       0. stage fluentbit: Fluent Bit v<FLUENT_BIT_VERSION> compiled from its source on the SAME redis

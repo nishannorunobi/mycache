@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """state.py — one word for scripts (svcmgt): running / stopped. No mirror log — scripts read the one word.
 
-The door: ../state.sh (its --help).
+The door: state.sh beside it (its --help).
 """
 import os
 import sys

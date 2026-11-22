@@ -6,13 +6,13 @@
 #
 # Who         You, or the workspace shutdown (via ensure_stopped.sh).
 #
-# How         bash stop.sh
+# How         bash projectspace/platform/mycache/lifecycle/stop.sh
 #
 # Output      ==> Stopping Redis...
 #                 Redis stopped. Data is preserved in Docker volumes.
 #
 # Note        Plane uses this Redis — it shows errors until mycache runs again.
 #
-# Next        bash start.sh
+# Next        bash projectspace/platform/mycache/lifecycle/start.sh
 # ─────────────────────────────────────────────────────────────────────────────
-STARTER="$0" exec python3 -u "$(dirname "$0")/lifecycle/stop.py" "$@"
+STARTER="$0" exec python3 -u "$(dirname "$0")/stop.py" "$@"

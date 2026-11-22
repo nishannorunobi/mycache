@@ -7,10 +7,10 @@
 #
 # Who         The Docker dashboard, or you inside the container.
 #
-# How         sh /cache-agent/start.sh
+# How         sh /cache-agent/in_container/start.sh
 #
 # Output      [OK] cache-agent is running on :8892 (started by supervisor.py)
 #
 # Errors      not answering → the supervisor restarts it by itself; reason: docker logs mycache-redis
 # ─────────────────────────────────────────────────────────────────────────────
-STARTER="$0" exec python3 -u "$(dirname "$0")/in_container/start.py" "$@"
+STARTER="$0" exec python3 -u "$(dirname "$0")/start.py" "$@"
