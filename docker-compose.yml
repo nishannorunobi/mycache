@@ -17,7 +17,7 @@ services:
         REDIS_DIGEST: ${REDIS_DIGEST}
     image: mycache-redis:${REDIS_VERSION}
     container_name: mycache-redis
-    restart: unless-stopped        # kms sealed at start → it stops, then retries by itself
+    # no restart: line → Docker default "no": after a reboot NOTHING comes back by itself — startup (Ansible) starts it (CONFMGT-445)
     # The cache-agent is the entry point — Redis's assistant: it gets the password from kms
     # (agent.conf REDIS_PASSWORD = its kms address, the agent's own login), writes it to RAM
     # (/run/redis.conf, /mycache-secrets for the UI), starts redis-server as its child and
@@ -78,7 +78,6 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-    restart: unless-stopped
 
 volumes:
   mycache-redis:

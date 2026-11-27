@@ -19,7 +19,7 @@
 # Output      ==> Redis is up
 #                 Password  : in kms (kv/mycache/redis)
 #
-# Errors      kms is SEALED          → unseal kms — the container retries by itself
+# Errors      kms is SEALED          → unseal kms, then run this script again (no auto-restart, CONFMGT-445)
 #                                     (see why: docker logs mycache-redis)
 #             not signed up, master_password empty → put your kms password there, or run bash projectspace/platform/mycache/lifecycle/start.sh by hand once
 #             the agent / Redis failed  → docker logs mycache-redis ([agent] lines say why)
