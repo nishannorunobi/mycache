@@ -44,7 +44,7 @@ docker compose up → mycache-redis container
 - **Connecting by hand** (redis-cli): `REDISCLI_AUTH=<password> redis-cli -h 127.0.0.1 ping` —
   never `-a <password>` (it shows in the process list).
 - **kms sealed** → the container stops with *"kms is SEALED"* (`docker logs mycache-redis`, the
-  `[agent]` lines): unseal it (startup prompt or the kms UI) — it retries by itself. A running Redis keeps working.
+  `[agent]` lines): unseal it (startup prompt or the kms UI), then `bash lifecycle/start.sh` again (Docker does not restart it, CONFMGT-445). A running Redis keeps working.
 - **First time:** the agent signs itself up with kms (once, asks the kms owner's password):
   `bash lifecycle/start.sh` by hand does it (or `bash cache-agent/connect_external/kms/signup_with_kms.sh`).
 - **Every script explains itself:** `bash <script> --help` (or read its header).
